@@ -1,0 +1,48 @@
+# CMake
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+!JUCE/CMakeLists.txt
+
+# JUCE
+JUCE/modules
+JUCE/extras
+JUCE/examples
+# Keep JUCE CMake files if they are part of the repo structure, but usually we might submodule JUCE. 
+# For this user, they seem to have JUCE inside. If it's a copy, we commit it. 
+# If it was downloaded by CMake, we ignore it.
+# Looking at the file structure in the prompt, JUCE seems to be a folder in the root.
+# Let's assume we want to commit the source code but ignore build artifacts.
+
+# IDEs
+.vscode/
+.idea/
+*.xcodeproj/
+*.xcworkspace/
+*.sln
+*.vcxproj
+*.vcxproj.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Installers
+installers/mac/Output/
+installers/windows/Output/
+*.pkg
+*.exe
+*.dmg
+
+# VST/AU Builds (if outside build folder)
+*.vst3
+*.component
+*.app
+
+# Temporary resources
+temp_resources/
