@@ -1,45 +1,40 @@
-# Simple Delay / Echo VST Plugin
+# Null Delay
 
-## Overview
+A delay for Ableton Live and other hosts (AU, VST3, or on its own).
 
-The Simple Delay / Echo VST Plugin is a minimal, stable, low-latency audio effect designed for real-time use in Ableton Live. This plugin provides essential delay and echo functionality, allowing users to enhance their audio tracks with adjustable parameters.
+Each repeat is a blade of light, and it flares at the moment you hear it. Drag the picture sideways for time, and up or down for feedback.
 
-## Parameters
+| Control | What it does |
+| --- | --- |
+| Time | The gap between repeats: 1 ms to 2 seconds, or a beat length when Sync to tempo is on |
+| Feedback | How many repeats, up to 95% |
+| Dark | Each repeat loses a little more top |
+| Wear | A tape machine that needs a service: the pitch wanders and loud sounds squash |
+| Mix | Dry against wet |
+| Output | Level, from -12 to +6 dB |
+| Ping pong | Repeats swap sides, starting on the left |
 
-The plugin features the following adjustable parameters:
+Moving Time by a small amount bends the pitch, as tape does. A big jump fades across instead.
 
-1. **Delay Time**: Controls the time delay of the audio signal, ranging from 1 ms to 2000 ms.
-2. **Feedback**: Adjusts the amount of feedback applied to the delayed signal, with a range of 0.0 to 0.95.
-3. **Mix (Dry/Wet)**: Balances the mix between the dry (original) and wet (delayed) signals, ranging from 0.0 to 1.0.
-4. **Output Gain**: Adjusts the output level of the processed signal, with a range from -12 dB to +6 dB.
+## Build it
 
-All parameters are automatable and designed for smooth transitions without zipper noise.
+```bash
+git clone --recurse-submodules https://github.com/richardichogan/null-delay.git
+cd null-delay
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
 
-## Build Instructions
+On a Mac this also copies the plug-in into your own plug-ins folder.
 
-To build the plugin, follow these steps:
+To measure the sound, build and run the tests:
 
-1. Ensure you have the latest version of JUCE installed.
-2. Open a terminal and navigate to the project directory.
-3. Run the following command to generate the build files:
-   ```
-   cmake -B build
-   ```
-4. Navigate to the build directory:
-   ```
-   cd build
-   ```
-5. Build the project:
-   ```
-   cmake --build .
-   ```
+```bash
+cmake --build build --target DelayEngineTest && ./build/DelayEngineTest
+```
 
-## Known Limitations
+## Status
 
-- The plugin does not support tempo-sync or modulation features.
-- There are no filters or preset browser functionalities included.
-- Custom skins are not implemented; the plugin uses JUCE's default UI components.
+Beta. Version 1.1 has a new sound engine and a new window. Its settings are not the same as in version 1.0, so songs made with that one will sound different.
 
-## License
-
-This project is licensed under the MIT License. See the LICENSE file for more details.
+The window uses the Hanken Grotesk typeface, under the SIL Open Font License (`Source/look/fonts/LICENSE`). The other documents in this repository describe version 1.0.

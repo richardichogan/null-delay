@@ -4,10 +4,10 @@
 # Usage: ./create_installer.sh
 
 # Configuration
-PLUGIN_NAME="SimpleDelay"
-VERSION="1.0.0"
+PLUGIN_NAME="NullDelay"
+VERSION="1.1.0"
 IDENTIFIER="com.nullinvocation.simpledelay"
-BUILD_DIR="../../build/SimpleDelayVST_artefacts/Release"
+BUILD_DIR="../../build/NullDelay_artefacts/Release"
 RESOURCES_DIR="../../Resources"
 OUTPUT_DIR="Output"
 
@@ -22,7 +22,7 @@ pkgbuild --root "$BUILD_DIR/VST3" \
          --identifier "$IDENTIFIER.vst3" \
          --version "$VERSION" \
          --install-location "/Library/Audio/Plug-Ins/VST3" \
-         "$OUTPUT_DIR/SimpleDelay_VST3.pkg"
+         "$OUTPUT_DIR/NullDelay_VST3.pkg"
 
 # 2. Create AU Package
 echo "Building AU package..."
@@ -30,7 +30,7 @@ pkgbuild --root "$BUILD_DIR/AU" \
          --identifier "$IDENTIFIER.au" \
          --version "$VERSION" \
          --install-location "/Library/Audio/Plug-Ins/Components" \
-         "$OUTPUT_DIR/SimpleDelay_AU.pkg"
+         "$OUTPUT_DIR/NullDelay_AU.pkg"
 
 # 3. Create Resources Package
 echo "Building Resources package..."
@@ -42,7 +42,7 @@ pkgbuild --root "temp_resources" \
          --identifier "$IDENTIFIER.resources" \
          --version "$VERSION" \
          --install-location "/" \
-         "$OUTPUT_DIR/SimpleDelay_Resources.pkg"
+         "$OUTPUT_DIR/NullDelay_Resources.pkg"
 
 # Clean up temp resources
 rm -rf "temp_resources"
@@ -52,7 +52,7 @@ echo "Creating distribution XML..."
 cat > "$OUTPUT_DIR/distribution.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="1">
-    <title>$PLUGIN_NAME</title>
+    <title>Null Delay</title>
     <welcome file="Welcome.html"/>
     <license file="License.txt"/>
     <background file="background.png" alignment="bottomleft" scaling="none"/>
@@ -72,15 +72,15 @@ cat > "$OUTPUT_DIR/distribution.xml" <<EOF
     <choice id="choice_resources" title="Resources (Required)" visible="false" selected="true">
         <pkg-ref id="com.nullinvocation.simpledelay.resources"/>
     </choice>
-    <pkg-ref id="com.nullinvocation.simpledelay.vst3" version="$VERSION" onConclusion="none">SimpleDelay_VST3.pkg</pkg-ref>
-    <pkg-ref id="com.nullinvocation.simpledelay.au" version="$VERSION" onConclusion="none">SimpleDelay_AU.pkg</pkg-ref>
-    <pkg-ref id="com.nullinvocation.simpledelay.resources" version="$VERSION" onConclusion="none">SimpleDelay_Resources.pkg</pkg-ref>
+    <pkg-ref id="com.nullinvocation.simpledelay.vst3" version="$VERSION" onConclusion="none">NullDelay_VST3.pkg</pkg-ref>
+    <pkg-ref id="com.nullinvocation.simpledelay.au" version="$VERSION" onConclusion="none">NullDelay_AU.pkg</pkg-ref>
+    <pkg-ref id="com.nullinvocation.simpledelay.resources" version="$VERSION" onConclusion="none">NullDelay_Resources.pkg</pkg-ref>
 </installer-gui-script>
 EOF
 
 # Create dummy Welcome and License files if they don't exist
-echo "<html><body><h1>Welcome to Simple Delay</h1><p>A dark, moody delay plugin.</p></body></html>" > "$OUTPUT_DIR/Welcome.html"
-echo "Simple Delay - Copyright (c) 2025 Null Invocation" > "$OUTPUT_DIR/License.txt"
+echo "<html><body><h1>Welcome to Null Delay</h1><p>A dark, moody delay plugin.</p></body></html>" > "$OUTPUT_DIR/Welcome.html"
+echo "Null Delay - Copyright (c) 2025 Null Invocation" > "$OUTPUT_DIR/License.txt"
 cp "$RESOURCES_DIR/background.png" "$OUTPUT_DIR/background.png"
 
 # 5. Build Final Product

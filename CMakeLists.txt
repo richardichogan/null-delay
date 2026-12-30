@@ -1,104 +1,60 @@
 cmake_minimum_required(VERSION 3.15)
 
-project(SimpleDelayVST VERSION 1.0.0)
+project(NullDelay VERSION 1.1.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Add JUCE
-# Option 1: If JUCE is installed via FetchContent or as a submodule
-# Uncomment and adjust the following if using FetchContent:
-# include(FetchContent)
-# FetchContent_Declare(
-#     JUCE
-#     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-#     GIT_TAG 7.0.9
-# )
-# FetchContent_MakeAvailable(JUCE)
-
-# Option 2: If JUCE is installed locally, set JUCE_DIR
-# Example: set(JUCE_DIR "/path/to/JUCE")
-# add_subdirectory(${JUCE_DIR} JUCE)
-
-# For now, assume JUCE is in a subdirectory called "JUCE"
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE/CMakeLists.txt")
-    add_subdirectory(JUCE)
-else()
-    message(FATAL_ERROR "JUCE not found. Please download JUCE and place it in the JUCE subdirectory, or adjust the path in CMakeLists.txt")
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE/CMakeLists.txt")
+    message(FATAL_ERROR "JUCE is missing. Run: git submodule update --init")
 endif()
+add_subdirectory(JUCE)
 
-# Plugin settings
-set(PLUGIN_NAME "SimpleDelay")
-set(PLUGIN_CODE "Sdly")  # 4-character unique identifier
-set(PLUGIN_MANUFACTURER_CODE "RHog")  # 4-character manufacturer code
-set(COMPANY_NAME "Your Company")
-set(COMPANY_WEBSITE "www.yourcompany.com")
-
-# Source files
-set(SOURCES
-    Source/PluginProcessor.cpp
-    Source/PluginEditor.cpp
-    Source/DSP/DelayLine.cpp
-)
-
-set(HEADERS
-    Source/PluginProcessor.h
-    Source/PluginEditor.h
-    Source/DSP/DelayLine.h
-)
-
-# Create the plugin target
-juce_add_plugin(${PROJECT_NAME}
-    COMPANY_NAME "${COMPANY_NAME}"
-    IS_SYNTH FALSE
-    NEEDS_MIDI_INPUT FALSE
-    NEEDS_MIDI_OUTPUT FALSE
-    IS_MIDI_EFFECT FALSE
-    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+juce_add_plugin(NullDelay
+    COMPANY_NAME "Null Invocation"
+    BUNDLE_ID "com.nullinvocation.nulldelay"
+    PLUGIN_MANUFACTURER_CODE RHog
+    PLUGIN_CODE Sdly
+    FORMATS AU VST3 Standalone
+    PRODUCT_NAME "Null Delay"
     COPY_PLUGIN_AFTER_BUILD TRUE
-    PLUGIN_MANUFACTURER_CODE ${PLUGIN_MANUFACTURER_CODE}
-    PLUGIN_CODE ${PLUGIN_CODE}
-    FORMATS VST3 AU Standalone
-    PRODUCT_NAME "${PLUGIN_NAME}"
-    COMPANY_WEBSITE "${COMPANY_WEBSITE}"
-    BUNDLE_ID "com.yourcompany.simpledelay"
+    VST3_CATEGORIES "Fx" "Delay"
 )
 
-# Add source files to target
-target_sources(${PROJECT_NAME}
+juce_add_binary_data(NullFonts
+    HEADER_NAME NullFonts.h
+    NAMESPACE NullFonts
+    SOURCES
+        Source/look/fonts/HankenLight.ttf
+        Source/look/fonts/HankenRegular.ttf
+        Source/look/fonts/HankenMedium.ttf
+)
+
+target_sources(NullDelay
     PRIVATE
-        ${SOURCES}
-        ${HEADERS}
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp
+        Source/DSP/DelayEngine.cpp
 )
 
-# Compiler definitions
-target_compile_definitions(${PROJECT_NAME}
+target_compile_definitions(NullDelay
     PUBLIC
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0
-        JUCE_DISPLAY_SPLASH_SCREEN=0
-        JUCE_REPORT_APP_USAGE=0
 )
 
-# Link JUCE modules
-target_link_libraries(${PROJECT_NAME}
+target_link_libraries(NullDelay
     PRIVATE
-        juce::juce_audio_basics
-        juce::juce_audio_devices
-        juce::juce_audio_formats
-        juce::juce_audio_plugin_client
-        juce::juce_audio_processors
         juce::juce_audio_utils
-        juce::juce_core
-        juce::juce_data_structures
-        juce::juce_dsp
-        juce::juce_events
-        juce::juce_graphics
-        juce::juce_gui_basics
-        juce::juce_gui_extra
+        NullFonts
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags
 )
+
+# Measures the sound: build this, then run it
+add_executable(DelayEngineTest EXCLUDE_FROM_ALL tests/DelayEngineTest.cpp Source/DSP/DelayEngine.cpp)
+target_compile_definitions(DelayEngineTest PRIVATE JUCE_STANDALONE_APPLICATION=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+target_link_libraries(DelayEngineTest PRIVATE juce::juce_audio_basics)
